@@ -115,10 +115,15 @@ fn regop(d: &mut Duel, a: &EffArgs) {
     let eg = a.eg.clone().nil();
     let g = group::filter(d, &eg, &|d, c| filter(d, c, 1 - tp), NO_EX);
     duel::register_flag_effect(d, tp, ID, RESET_CHAIN, 0, 1, 0);
-    let lo = effect::get_label_object(d, a.e).as_effect().nil();
-    let sum_v = group::get_sum(d, &g, &|d, c| sum(d, c));
-    let lab = effect::get_label(d, lo);
-    effect::set_label(d, lo, &[sum_v + lab]);
+    // Konami Q23959 (A): a monster Special Summoned during a chain block is counted at its
+    // ATK when the block finishes, and not at all if it has left the field by then. Mark it
+    // now; the flag goes if it leaves the field.
+    for tc in group::iter(d, &g) {
+        card::register_flag_effect(d, tc, ID, RESET_EVENT | RESETS_STANDARD | RESET_CHAIN, 0, 1, 0, 0);
+    }
+}
+fn markfilter(d: &mut Duel, c: CardId) -> bool {
+    card::is_faceup(d, c) && card::get_flag_effect(d, c, ID) > 0
 }
 fn reccon2(d: &mut Duel, a: &EffArgs) -> bool {
     duel::get_flag_effect(d, a.tp, ID) > 0
@@ -126,8 +131,14 @@ fn reccon2(d: &mut Duel, a: &EffArgs) -> bool {
 fn recop2(d: &mut Duel, a: &EffArgs) {
     let tp = a.tp;
     duel::reset_flag_effect(d, tp, ID);
-    let rec = effect::get_label(d, a.e);
-    effect::set_label(d, a.e, &[0]);
+    let g = duel::get_matching_group(d, Some(&markfilter), tp, 0, LOCATION_MZONE, NO_EX);
+    let rec = group::get_sum(d, &g, &|d, c| card::get_attack(d, c) as i64);
+    for tc in group::iter(d, &g) {
+        card::reset_flag_effect(d, tc, ID);
+    }
+    if rec == 0 {
+        return;
+    }
     duel::hint(d, HINT_CARD as u8, 0, ID as u64);
     if duel::recover(d, tp, rec, REASON_EFFECT, false, None) != 0 {
         duel::register_flag_effect(d, tp, ID + 1, RESET_PHASE | PHASE_END, 0, 1, 0);

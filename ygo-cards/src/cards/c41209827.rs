@@ -146,7 +146,8 @@ fn copycost(d: &mut Duel, a: &EffArgs) -> bool {
 /// `s.copyfilter(c)`
 fn copyfilter(d: &mut Duel, c: CardId) -> bool {
     // return c:IsFaceup() and c:IsLevelAbove(5)
-    card::is_faceup(d, c) && card::is_level_above(d, c, 5)
+    // Konami supplement 2022-02-19: ② can't target a Token
+    card::is_faceup(d, c) && card::is_level_above(d, c, 5) && !card::is_type(d, c, TYPE_TOKEN)
 }
 /// `s.copytg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)`
 fn copytg(d: &mut Duel, a: &EffArgs) -> bool {

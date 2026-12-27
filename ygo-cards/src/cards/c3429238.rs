@@ -192,6 +192,22 @@ fn spop(d: &mut Duel, a: &EffArgs) {
     if !card::is_relate_to_effect(d, c, a.e) {
         return;
     }
+    // Konami Q9791: under Necrovalley, if your GY holds a monster this is an effect that
+    // reaches the GY, so all of it is negated and this card stays banished.
+    let immune = !card::is_has_effect(d, c, EFFECT_NECRO_VALLEY_IM, None).is_empty()
+        || duel::is_player_affected_by_effect(d, a.tp, EFFECT_NECRO_VALLEY_IM).is_some();
+    if !immune
+        && duel::is_existing_matching_card(
+        d,
+        Some(&|d, x| card::is_monster(d, x) && !card::is_has_effect(d, x, EFFECT_NECRO_VALLEY, None).is_empty()),
+        a.tp,
+        LOCATION_GRAVE,
+        0,
+        1,
+        NO_EX,
+    ) {
+        return;
+    }
     // if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)~=0 then
     if duel::special_summon(d, c, 0, a.tp, a.tp, false, false, POS_FACEUP as u8, None) != 0 {
         // Duel.BreakEffect()

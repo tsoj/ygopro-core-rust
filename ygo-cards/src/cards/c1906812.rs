@@ -33,7 +33,9 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     // e1:SetRange(LOCATION_MZONE)
     effect::set_range(d, e1, LOCATION_MZONE);
     // e1:SetCountLimit(1)
-    effect::set_count_limit(d, e1, 1, 0, 0, 0);
+    // Konami card text: each of ① and ② once per turn by card name, so this is {id,1}
+    // (② uses {id,0}).
+    effect::set_count_limit(d, e1, 1, ID, 1, 0);
     // e1:SetTarget(s.seqtg)
     effect::set_target(d, e1, Some(cost_target(seqtg)));
     // e1:SetOperation(s.seqop)

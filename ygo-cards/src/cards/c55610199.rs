@@ -37,6 +37,10 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_target(d, e1, Some(effect_card_fn(is_gem_knight)));
     // e1:SetValue(s.indval)
     effect::set_value_fn(d, e1, lua_fn(indval));
+    // Konami supplement 2022-04-23: only the first Gem-Knight that would be destroyed by an
+    // effect each opponent's turn is protected, not each one once. A count limit on the
+    // effect makes the engine spend one use for all of them (ops7 INDESTRUCTABLE_COUNT).
+    effect::set_count_limit(d, e1, 1, 0, 0, 0);
     // c:RegisterEffect(e1)
     card::register_effect(d, c, e1, false);
     // local e2=Effect.CreateEffect(c)

@@ -101,7 +101,8 @@ fn thcon(d: &mut Duel, a: &EffArgs) -> bool {
     //     or (rc:IsSetCard(SET_LABRYNTH) and not rc:IsCode(id)))
     let h = effect::get_handler(d, a.e).nil();
     group::is_exists(d, &a.eg.clone().nil(), &|d, c| card::is_previous_location(d, c, LOCATION_HAND), 1, h.into())
-        && ((effect::is_trap_effect(d, re) && effect::is_has_type(d, re, EFFECT_TYPE_ACTIVATE))
+        // Konami supplement 2022-03-19: only a Normal Trap card's activation counts
+        && ((effect::get_active_type(d, re) == TYPE_TRAP && effect::is_has_type(d, re, EFFECT_TYPE_ACTIVATE))
             || (card::is_set_card(d, rc, &[SET_LABRYNTH as u16]) && !card::is_code(d, rc, &[ID])))
 }
 // function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)

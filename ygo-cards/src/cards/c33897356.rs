@@ -103,6 +103,9 @@ fn op(d: &mut Duel, a: &EffArgs) {
         effect::set_code(d, e1, EFFECT_EXTRA_ATTACK_MONSTER);
         // e1:SetValue(ct)
         effect::set_value(d, e1, ct as i64);
+        // Konami Q10325: once applied, the extra attacks stay even if Talker's effects are
+        // negated afterwards (the ATK loss, e2, still stops applying while negated).
+        effect::set_property(d, e1, EFFECT_FLAG_CANNOT_DISABLE, 0);
         // e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_BATTLE)
         effect::set_reset(d, e1, RESET_EVENT | RESETS_STANDARD | RESET_PHASE | PHASE_BATTLE, 1);
         // c:RegisterEffect(e1)

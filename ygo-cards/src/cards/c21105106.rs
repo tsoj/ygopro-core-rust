@@ -222,6 +222,25 @@ fn rmtg(d: &mut Duel, a: &EffArgs) -> bool {
 fn rmop(d: &mut Duel, a: &EffArgs) {
     // local g=Duel.GetMatchingGroup(s.rmfilter,tp,LOCATION_ONFIELD|LOCATION_GRAVE,LOCATION_ONFIELD|LOCATION_GRAVE,e:GetHandler())
     let h = effect::get_handler(d, a.e).nil();
+    // Konami Q15079: under Necrovalley, if either GY holds a card this effect reaches the GY,
+    // so all of it is negated (the field cards aren't banished either).
+    if card::is_has_effect(d, h, EFFECT_NECRO_VALLEY_IM, None).is_empty() {
+        for p in [a.tp, 1 - a.tp] {
+            if duel::is_player_affected_by_effect(d, p, EFFECT_NECRO_VALLEY_IM).is_none()
+                && duel::is_existing_matching_card(
+                    d,
+                    Some(&|d, x| !card::is_has_effect(d, x, EFFECT_NECRO_VALLEY, None).is_empty()),
+                    p,
+                    LOCATION_GRAVE,
+                    0,
+                    1,
+                    NO_EX,
+                )
+            {
+                return;
+            }
+        }
+    }
     let g = duel::get_matching_group(d, Some(&rmfilter), a.tp, LOCATION_ONFIELD | LOCATION_GRAVE, LOCATION_ONFIELD | LOCATION_GRAVE, h.into());
     // Duel.Remove(g,POS_FACEUP,REASON_EFFECT)
     duel::remove(d, g, POS_FACEUP as u8, REASON_EFFECT, None, None);

@@ -693,6 +693,13 @@ impl Duel {
                         let c = self.card_mut(pcard);
                         c.previous.location = 0;
                         c.summon.type_ &= 0xdf00ffff;
+                        // Konami Q16743 (A), Q13284/5, Q20207: once turned face-down by an effect,
+                        // a monster Special Summoned from the Deck or Extra Deck no longer counts as
+                        // summoned from there (it is still a Special Summoned monster), even after
+                        // it is face-up again. Temporary banishment keeps it (Q16743 (B)).
+                        if c.summon.location as u32 & (LOCATION_DECK | LOCATION_EXTRA) != 0 {
+                            c.summon.location = 0;
+                        }
                         if c.summon.type_ & SUMMON_TYPE_PENDULUM == SUMMON_TYPE_PENDULUM {
                             c.summon.type_ &= 0xf000ffff;
                         }

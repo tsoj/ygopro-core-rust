@@ -41,7 +41,8 @@ fn effcon(d: &mut Duel, a: &EffArgs) -> bool {
 /// `s.revealfilter(c)`
 fn revealfilter(d: &mut Duel, c: CardId) -> bool {
     // return c:IsSynchroMonster() and not c:IsPublic()
-    card::is_synchro_monster(d, c) && !card::is_public(d, c)
+    // Konami supplement 2026-01-23: Synchros face-up in the Extra Deck may be revealed too.
+    card::is_synchro_monster(d, c) && (!card::is_public(d, c) || crate::cost::faceup_in_extra(d, c))
 }
 /// `s.rescon(sg,e,tp,mg)`
 fn rescon(d: &mut Duel, sg: &CardSet, _e: Option<EffectId>, tp: u8, _mg: &CardSet, _c: Option<CardId>) -> (bool, bool) {

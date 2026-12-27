@@ -144,7 +144,9 @@ fn regop(d: &mut Duel, a: &EffArgs) {
     // e1:SetRange(LOCATION_MZONE)
     effect::set_range(d, e1, LOCATION_MZONE);
     // e1:SetReset(RESET_EVENT|(RESETS_STANDARD&~RESET_TURN_SET))
-    effect::set_reset(d, e1, RESET_EVENT | (RESETS_STANDARD & !RESET_TURN_SET), 1);
+    // Konami supplement 2019-12-21 and Q24358: ② ends once the card is turned face-down,
+    // so the reset includes RESET_TURN_SET.
+    effect::set_reset(d, e1, RESET_EVENT | RESETS_STANDARD, 1);
     // e1:SetCountLimit(ct)
     effect::set_count_limit(d, e1, ct as u8, 0, 0, 0);
     // e1:SetTarget(s.destg)

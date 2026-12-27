@@ -106,7 +106,9 @@ fn effop(d: &mut Duel, a: &EffArgs) {
         }
     } else if op == 3 {
         // Look at 3 random face-down cards in your opponent's Extra Deck, and if you do, banish 1 of them
+        // Konami card text: face-down cards only (face-up Pendulums are never picked)
         let field = duel::get_field_group(d, tp, 0, LOCATION_EXTRA);
+        let field = group::filter(d, &field, &|d, c| card::is_facedown(d, c), NO_EX);
         let g = group::random_select(d, &field, tp, 3);
         if !g.is_empty() {
             duel::confirm_cards(d, tp, &g);

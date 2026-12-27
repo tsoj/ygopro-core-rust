@@ -25,6 +25,9 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_type(d, e1, EFFECT_TYPE_CONTINUOUS + EFFECT_TYPE_FIELD);
     // e1:SetCode(EVENT_CHAINING)
     effect::set_code(d, e1, EVENT_CHAINING);
+    // Konami Q20232: monster effects activated while Caliga is negated still count once it
+    // applies again, so the counting effects (e1 and its clone e4) keep running while negated.
+    effect::set_property(d, e1, EFFECT_FLAG_CANNOT_DISABLE, 0);
     // e1:SetRange(LOCATION_MZONE)
     effect::set_range(d, e1, LOCATION_MZONE);
     // e1:SetOperation(s.aclimit1)
@@ -107,7 +110,7 @@ fn aclimit1(d: &mut Duel, a: &EffArgs) {
     }
     // e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD_DISABLE|RESET_CONTROL|RESET_PHASE|PHASE_END,0,1)
     let h = effect::get_handler(d, a.e).nil();
-    card::register_flag_effect(d, h, ID, RESET_EVENT | RESETS_STANDARD_DISABLE | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
+    card::register_flag_effect(d, h, ID, RESET_EVENT | RESETS_STANDARD | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
 }
 /// `s.econ1(e)`
 fn econ1(d: &mut Duel, a: &EffArgs) -> bool {
@@ -123,7 +126,7 @@ fn aclimit3(d: &mut Duel, a: &EffArgs) {
     }
     // e:GetHandler():RegisterFlagEffect(id+1,RESET_EVENT|RESETS_STANDARD_DISABLE|RESET_CONTROL|RESET_PHASE|PHASE_END,0,1)
     let h = effect::get_handler(d, a.e).nil();
-    card::register_flag_effect(d, h, ID + 1, RESET_EVENT | RESETS_STANDARD_DISABLE | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
+    card::register_flag_effect(d, h, ID + 1, RESET_EVENT | RESETS_STANDARD | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
 }
 /// `s.econ2(e)`
 fn econ2(d: &mut Duel, a: &EffArgs) -> bool {

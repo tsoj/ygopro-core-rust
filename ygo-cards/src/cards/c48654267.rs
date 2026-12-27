@@ -324,12 +324,16 @@ fn pentg(d: &mut Duel, a: &EffArgs) -> bool {
 }
 /// `s.penop(e,tp,eg,ep,ev,re,r,rp)`
 fn penop(d: &mut Duel, a: &EffArgs) {
-    // if not Duel.CheckPendulumZones(tp) then return end
-    if !duel::check_pendulum_zones(d, a.tp) {
-        return;
-    }
     // local c=e:GetHandler()
     let c = effect::get_handler(d, a.e).nil();
+    // if not Duel.CheckPendulumZones(tp) then return end
+    // Konami Q23627: with no Pendulum Zone left at resolution, the card is sent to the GY.
+    if !duel::check_pendulum_zones(d, a.tp) {
+        if card::is_relate_to_effect(d, c, a.e) {
+            duel::send_to_grave(d, c, REASON_RULE, None, Some(a.tp));
+        }
+        return;
+    }
     // if c:IsRelateToEffect(e) then
     if card::is_relate_to_effect(d, c, a.e) {
         // Duel.MoveToField(c,tp,tp,LOCATION_PZONE,POS_FACEUP,true)

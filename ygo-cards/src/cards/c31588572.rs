@@ -91,6 +91,13 @@ fn settg(d: &mut Duel, a: &EffArgs) -> bool {
     // local tc=g:GetFirst()
     let tc = group::get_first(d, &g.clone().nil()).nil();
     // if tc:IsMonster() then
+    // Konami Q22953: targeting a monster makes this an effect that Special Summons (Solemn
+    // Warning can answer it); targeting a Spell/Trap doesn't.
+    if card::is_monster(d, tc) {
+        effect::set_category(d, a.e, CATEGORY_DESTROY + CATEGORY_SET + CATEGORY_SPECIAL_SUMMON);
+    } else {
+        effect::set_category(d, a.e, CATEGORY_DESTROY + CATEGORY_SET);
+    }
     if card::is_monster(d, tc) {
         // Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,tp,LOCATION_GRAVE)
         duel::set_operation_info(d, 0, CATEGORY_SPECIAL_SUMMON, g.clone(), 1, tp, LOCATION_GRAVE as i32);

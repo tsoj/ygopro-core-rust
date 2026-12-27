@@ -109,11 +109,31 @@ fn target(d: &mut Duel, a: &EffArgs) -> bool {
     duel::set_operation_info(d, 0, CATEGORY_SPECIAL_SUMMON, None, 1, a.tp, LOCATION_DECK as i32);
     true
 }
+/// Whether Necrovalley's GY protection holds a card in `tp`'s GY against `h`'s effect (no
+/// immunity to it for `tp` or `h`).
+fn necro_valley_holds(d: &mut Duel, tp: u8, h: CardId) -> bool {
+    card::is_has_effect(d, h, EFFECT_NECRO_VALLEY_IM, None).is_empty()
+        && duel::is_player_affected_by_effect(d, tp, EFFECT_NECRO_VALLEY_IM).is_none()
+        && duel::is_existing_matching_card(
+            d,
+            Some(&|d, c| !card::is_has_effect(d, c, EFFECT_NECRO_VALLEY, None).is_empty()),
+            tp,
+            LOCATION_GRAVE,
+            0,
+            1,
+            NO_EX,
+        )
+}
 /// `s.activate(e,tp,eg,ep,ev,re,r,rp)`
 fn activate(d: &mut Duel, a: &EffArgs) {
     // if not e:GetHandler():IsRelateToEffect(e) then return end
     let h = effect::get_handler(d, a.e).nil();
     if !card::is_relate_to_effect(d, h, a.e) {
+        return;
+    }
+    // Konami Q12596: under Necrovalley, if your GY holds cards at resolution the whole effect
+    // is negated (the GY cards can't be banished, so nothing is).
+    if necro_valley_holds(d, a.tp, h) {
         return;
     }
     // local g=Duel.GetMatchingGroup(Card.IsAbleToRemove,tp,LOCATION_HAND|LOCATION_ONFIELD|LOCATION_GRAVE,0,nil,tp,POS_FACEDOWN)

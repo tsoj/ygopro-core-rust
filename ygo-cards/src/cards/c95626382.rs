@@ -83,7 +83,9 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
 /// Lua precedence: `|` binds tighter than `>`, so the whole left side is `(r&REASON_BATTLE)|REASON_EFFECT`.
 fn indestructable_value(_d: &mut Duel, a: Args) -> bool {
     let r = a.int(2) as u32;
-    ((r & REASON_BATTLE) | REASON_EFFECT) > 0
+    // Konami card text / Q24283: battle or card effects only (the Lua's precedence bug made
+    // this always true).
+    r & (REASON_BATTLE | REASON_EFFECT) != 0
 }
 /// `function(e) return e:GetHandler():IsXyzSummoned() end` (e2)
 fn e2_cond(d: &mut Duel, a: &EffArgs) -> bool {

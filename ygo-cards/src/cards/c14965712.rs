@@ -48,6 +48,8 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     // e2a:SetCode(EVENT_CHAINING)
     effect::set_code(d, e2a, EVENT_CHAINING);
     // e2a:SetRange(LOCATION_MZONE)
+    // Konami supplement 2026-02-27: ② can be used in the Damage Step
+    effect::set_property(d, e2a, EFFECT_FLAG_DAMAGE_STEP, 0);
     effect::set_range(d, e2a, LOCATION_MZONE);
     // e2a:SetCountLimit(1,0,EFFECT_COUNT_CODE_SINGLE)
     effect::set_count_limit(d, e2a, 1, 0, 0, EFFECT_COUNT_CODE_SINGLE as u8);

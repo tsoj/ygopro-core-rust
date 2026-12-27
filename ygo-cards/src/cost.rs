@@ -234,6 +234,11 @@ pub fn discard(filter: Option<CostFilter>, other: bool, min: Option<Count>, max:
     })
 }
 /// `Cost.Reveal(filter, other, min = 1, max = min, op, location = LOCATION_HAND)`
+/// A card face-up in the Extra Deck (a Pendulum Monster, or a card turned face-up there):
+/// Konami lets it be revealed for a cost even though it is public.
+pub fn faceup_in_extra(d: &mut Duel, c: CardId) -> bool {
+    card::is_location(d, c, LOCATION_EXTRA) && card::is_faceup(d, c)
+}
 pub fn reveal(filter: Option<CostFilter>, other: bool, min: Option<Count>, max: Option<Count>, op: Option<CostOp>, location: Option<u32>) -> LuaFn {
     let location = location.unwrap_or(LOCATION_HAND);
     cost_target(move |d, a| {
@@ -243,7 +248,11 @@ pub fn reveal(filter: Option<CostFilter>, other: bool, min: Option<Count>, max: 
         let max_count = max.as_ref().map_or(min_count, |m| m.get(d, e, tp));
         let exclude: crate::lua::Exclude = if other { effect::get_handler(d, e).into() } else { crate::lua::NO_EX };
         let filter = filter.clone();
-        let filter_final = move |d: &mut Duel, c: CardId| filter.as_ref().is_none_or(|f| f(d, c, e, tp)) && !card::is_public(d, c);
+        // Konami (Vidolia and Fydraulis Harmonia supplements, 2026-01-23): a card face-up in
+        // the Extra Deck may be revealed for a cost, though it is already public.
+        let filter_final = move |d: &mut Duel, c: CardId| {
+            filter.as_ref().is_none_or(|f| f(d, c, e, tp)) && (!card::is_public(d, c) || faceup_in_extra(d, c))
+        };
         if a.chk == Some(0) {
             return min_count > 0 && max_count >= min_count && duel::is_existing_matching_card(d, Some(&filter_final), tp, location, 0, min_count as u32, exclude);
         }

@@ -81,7 +81,8 @@ fn matfilter(d: &mut Duel, c: CardId) -> bool {
 // function s.spfilter(c,e,tp)
 fn spfilter(d: &mut Duel, c: CardId, e: EffectId, tp: u8) -> bool {
     // return c:IsRace(RACE_ILLUSION) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
-    card::is_race(d, c, RACE_ILLUSION) && card::is_can_be_special_summoned(d, c, e, 0, tp, false, false, None, None, None)
+    // Konami card text ①: an Illusion monster other than "Azamina Moa Regina"
+    card::is_race(d, c, RACE_ILLUSION) && !card::is_code(d, c, &[ID]) && card::is_can_be_special_summoned(d, c, e, 0, tp, false, false, None, None, None)
 }
 // function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 fn sptg(d: &mut Duel, a: &EffArgs) -> bool {

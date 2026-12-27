@@ -46,7 +46,8 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     // e2:SetType(EFFECT_TYPE_QUICK_O)
     effect::set_type(d, e2, EFFECT_TYPE_QUICK_O);
     // e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
-    effect::set_property(d, e2, EFFECT_FLAG_CARD_TARGET, 0);
+    // Konami supplement 2024-08-24: usable in the Damage Step up to damage calculation
+    effect::set_property(d, e2, EFFECT_FLAG_CARD_TARGET | EFFECT_FLAG_DAMAGE_STEP, 0);
     // e2:SetCode(EVENT_FREE_CHAIN)
     effect::set_code(d, e2, EVENT_FREE_CHAIN);
     // e2:SetRange(LOCATION_MZONE)

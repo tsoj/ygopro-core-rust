@@ -31,8 +31,10 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
 /// `s.filter(c,e)`
 fn filter(d: &mut Duel, c: CardId, e: EffectId) -> bool {
     // return c:IsFacedown() or (c:IsFaceup() and c:IsCanTurnSet()) and c:IsCanBeEffectTarget(e)
-    card::is_facedown(d, c)
-        || (card::is_faceup(d, c) && card::is_can_turn_set(d, c) && card::is_can_be_effect_target(d, c, Some(e)))
+    // (Lua precedence makes the target check apply to face-up monsters only; Konami: every
+    // target, face-down ones too, must be targetable.)
+    (card::is_facedown(d, c) || (card::is_faceup(d, c) && card::is_can_turn_set(d, c)))
+        && card::is_can_be_effect_target(d, c, Some(e))
 }
 /// `s.rescon(sg,e,tp,mg)`
 fn rescon(d: &mut Duel, sg: &CardSet, _e: Option<EffectId>, tp: u8, _mg: &CardSet, _c: Option<CardId>) -> (bool, bool) {

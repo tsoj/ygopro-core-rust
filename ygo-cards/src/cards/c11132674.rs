@@ -88,7 +88,9 @@ fn xyzop(d: &mut Duel, a: Args) -> bool {
         return duel::get_flag_effect(d, tp, ID) == 0;
     }
     // Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1)
-    duel::register_flag_effect(d, tp, ID, RESET_PHASE | PHASE_END, 0, 1, 0);
+    // Konami Q15005: a negated summon by this method doesn't use it up, so the flag is an
+    // oath effect (removed when the summon is negated), as Poseidra's is.
+    duel::register_flag_effect(d, tp, ID, RESET_PHASE | PHASE_END, EFFECT_FLAG_OATH, 1, 0);
     // return true
     true
 }

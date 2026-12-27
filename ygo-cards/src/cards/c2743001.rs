@@ -64,6 +64,24 @@ fn rmtg(d: &mut Duel, a: &EffArgs) -> bool {
     true
 }
 fn rmop(d: &mut Duel, a: &EffArgs) {
+    // Konami Q19660: under Necrovalley, if the opponent's GY holds a Spell/Trap this effect
+    // reaches the GY, so all of it is negated (the field cards aren't banished either).
+    let h = effect::get_handler(d, a.e).nil();
+    let immune = !card::is_has_effect(d, h, EFFECT_NECRO_VALLEY_IM, None).is_empty()
+        || duel::is_player_affected_by_effect(d, 1 - a.tp, EFFECT_NECRO_VALLEY_IM).is_some();
+    if !immune
+        && duel::is_existing_matching_card(
+            d,
+            Some(&|d, x| card::is_spell_trap(d, x) && !card::is_has_effect(d, x, EFFECT_NECRO_VALLEY, None).is_empty()),
+            a.tp,
+            0,
+            LOCATION_GRAVE,
+            1,
+            NO_EX,
+        )
+    {
+        return;
+    }
     let g = duel::get_matching_group(d, Some(&rmfilter), a.tp, 0, LOCATION_GRAVE | LOCATION_ONFIELD, NO_EX);
     if group::get_count(&g) > 0 {
         duel::remove(d, g, POS_FACEUP as u8, REASON_EFFECT, None, None);

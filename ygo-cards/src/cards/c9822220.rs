@@ -31,10 +31,11 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
 fn is_rev(d: &mut Duel, c: CardId) -> bool {
     card::is_public(d, c) && card::get_flag_effect(d, c, ID) > 0
 }
-fn revcost(d: &mut Duel, a: &EffArgs) -> bool {
+fn revcost(_d: &mut Duel, a: &EffArgs) -> bool {
     if a.chk == Some(0) {
-        let h = effect::get_handler(d, a.e).nil();
-        return !card::is_public(d, h);
+        // Konami Q7819: an already revealed card can still be revealed, so ① is usable while
+        // the card is public.
+        return true;
     }
     true
 }

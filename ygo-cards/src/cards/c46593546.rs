@@ -253,12 +253,17 @@ fn pentg(d: &mut Duel, a: &EffArgs) -> bool {
 /// `s.penop(e,tp,...)`
 fn penop(d: &mut Duel, a: &EffArgs) {
     let (e, tp) = (a.e, a.tp);
-    // if not Duel.CheckPendulumZones(tp) then return end
-    if !duel::check_pendulum_zones(d, tp) {
-        return;
-    }
     // local c=e:GetHandler()
     let c = effect::get_handler(d, e).nil();
+    // if not Duel.CheckPendulumZones(tp) then return end
+    // Konami Q24402: with no Pendulum Zone left, the card still leaves the Monster Zone, sent to
+    // the GY by rule (as a Pendulum Monster it then goes face-up to the Extra Deck).
+    if !duel::check_pendulum_zones(d, tp) {
+        if card::is_relate_to_effect(d, c, e) {
+            duel::send_to_grave(d, c, REASON_RULE, None, Some(tp));
+        }
+        return;
+    }
     // if c:IsRelateToEffect(e) then
     if card::is_relate_to_effect(d, c, e) {
         // Duel.MoveToField(c,tp,tp,LOCATION_PZONE,POS_FACEUP,true)

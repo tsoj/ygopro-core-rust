@@ -36,6 +36,9 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_type(d, e2, EFFECT_TYPE_CONTINUOUS + EFFECT_TYPE_FIELD);
     // e2:SetCode(EVENT_CHAINING)
     effect::set_code(d, e2, EVENT_CHAINING);
+    // Konami Q23452: activations made while Boarder is negated still count, so the counting
+    // effects (e2, e3 and their clones e5, e6) keep running while it is negated.
+    effect::set_property(d, e2, EFFECT_FLAG_CANNOT_DISABLE, 0);
     // e2:SetRange(LOCATION_MZONE)
     effect::set_range(d, e2, LOCATION_MZONE);
     // e2:SetOperation(s.aclimit1)
@@ -48,6 +51,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_type(d, e3, EFFECT_TYPE_CONTINUOUS + EFFECT_TYPE_FIELD);
     // e3:SetCode(EVENT_CHAIN_NEGATED)
     effect::set_code(d, e3, EVENT_CHAIN_NEGATED);
+    effect::set_property(d, e3, EFFECT_FLAG_CANNOT_DISABLE, 0);
     // e3:SetRange(LOCATION_MZONE)
     effect::set_range(d, e3, LOCATION_MZONE);
     // e3:SetOperation(s.aclimit2)
@@ -114,6 +118,16 @@ fn typecount(d: &mut Duel, c: CardId) -> i64 {
     // return c:GetType()&TYPE_FUSION+TYPE_RITUAL+TYPE_SYNCHRO+TYPE_XYZ+TYPE_PENDULUM+TYPE_LINK
     (card::get_type(d, c) & (TYPE_FUSION + TYPE_RITUAL + TYPE_SYNCHRO + TYPE_XYZ + TYPE_PENDULUM + TYPE_LINK)) as i64
 }
+/// The number of kinds (Ritual, Fusion, Synchro, Xyz, Pendulum, Link) among `g`. Konami
+/// Q21491: a monster of two kinds (Xyz and Pendulum) counts as both, so this counts the
+/// distinct type bits, not distinct combinations (`GetClassCount(s.typecount)`).
+fn kinds(d: &mut Duel, g: &Group) -> usize {
+    let mut all = 0;
+    for c in g.iter() {
+        all |= typecount(d, c);
+    }
+    all.count_ones() as usize
+}
 /// `s.aclimit1(e,tp,eg,ep,ev,re,r,rp)`
 fn aclimit1(d: &mut Duel, a: &EffArgs) {
     // if ep==1-tp or not re:IsMonsterEffect() then return end
@@ -122,7 +136,7 @@ fn aclimit1(d: &mut Duel, a: &EffArgs) {
     }
     // e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD_DISABLE|RESET_CONTROL|RESET_PHASE|PHASE_END,0,1)
     let h = effect::get_handler(d, a.e).nil();
-    card::register_flag_effect(d, h, ID, RESET_EVENT | RESETS_STANDARD_DISABLE | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
+    card::register_flag_effect(d, h, ID, RESET_EVENT | RESETS_STANDARD | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
 }
 /// `s.aclimit2(e,tp,eg,ep,ev,re,r,rp)`
 fn aclimit2(d: &mut Duel, a: &EffArgs) {
@@ -140,7 +154,7 @@ fn econ1(d: &mut Duel, a: Args) -> bool {
     let p = effect::get_handler_player(d, a.e(0));
     let g = duel::get_matching_group(d, Some(&cfilter), p, LOCATION_MZONE, LOCATION_MZONE, NO_EX);
     // local ct=g:GetClassCount(s.typecount)
-    let ct = group::get_class_count(d, &g, &|d, c| typecount(d, c));
+    let ct = kinds(d, &g);
     // return e:GetHandler():GetFlagEffect(id)>=ct
     let h = effect::get_handler(d, a.e(0)).nil();
     card::get_flag_effect(d, h, ID) >= ct
@@ -153,7 +167,7 @@ fn aclimit3(d: &mut Duel, a: &EffArgs) {
     }
     // e:GetHandler():RegisterFlagEffect(id+1,RESET_EVENT|RESETS_STANDARD_DISABLE|RESET_CONTROL|RESET_PHASE|PHASE_END,0,1)
     let h = effect::get_handler(d, a.e).nil();
-    card::register_flag_effect(d, h, ID + 1, RESET_EVENT | RESETS_STANDARD_DISABLE | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
+    card::register_flag_effect(d, h, ID + 1, RESET_EVENT | RESETS_STANDARD | RESET_CONTROL | RESET_PHASE | PHASE_END, 0, 1, 0, 0);
 }
 /// `s.aclimit4(e,tp,eg,ep,ev,re,r,rp)`
 fn aclimit4(d: &mut Duel, a: &EffArgs) {
@@ -171,7 +185,7 @@ fn econ2(d: &mut Duel, a: Args) -> bool {
     let p = effect::get_handler_player(d, a.e(0));
     let g = duel::get_matching_group(d, Some(&cfilter), p, LOCATION_MZONE, LOCATION_MZONE, NO_EX);
     // local ct=g:GetClassCount(s.typecount)
-    let ct = group::get_class_count(d, &g, &|d, c| typecount(d, c));
+    let ct = kinds(d, &g);
     // return e:GetHandler():GetFlagEffect(id+1)>=ct
     let h = effect::get_handler(d, a.e(0)).nil();
     card::get_flag_effect(d, h, ID + 1) >= ct

@@ -81,7 +81,8 @@ fn cannotactcon(d: &mut Duel, e: EffectId) -> bool {
 fn revealfilter(d: &mut Duel, c: CardId, e: EffectId, tp: u8) -> bool {
     // return c:IsSetCard(SET_POWER_PATRON) and not c:IsPublic()
     //   and Duel.IsExistingMatchingCard(s.thspfilter,tp,LOCATION_DECK,0,1,nil,e,tp,c:GetCode(),Duel.GetLocationCount(tp,LOCATION_MZONE)>0)
-    if !(card::is_set_card(d, c, &[SET_POWER_PATRON as u16]) && !card::is_public(d, c)) {
+    // Konami supplement 2026-01-23: a face-up Power Patron in the Extra Deck may be revealed.
+    if !(card::is_set_card(d, c, &[SET_POWER_PATRON as u16]) && (!card::is_public(d, c) || crate::cost::faceup_in_extra(d, c))) {
         return false;
     }
     let code = card::get_code(d, c)[0];
